@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szakértői Affiliate Cikk Generátor (Gemini AI)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .loading-spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* WordPress-szerű formázás a preview-ban */
+        .article-preview h1 { font-size: 2.25rem; font-weight: 800; margin-bottom: 1.5rem; color: #1e293b; }
+        .article-preview h2 { font-size: 1.75rem; font-weight: 700; margin-top: 2rem; margin-bottom: 1rem; color: #334155; }
+        .article-preview h3 { font-size: 1.4rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #475569; }
+        .article-preview p { margin-bottom: 1.25rem; line-height: 1.7; color: #334155; }
+        .article-preview table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; border: 1px solid #e2e8f0; }
+        .article-preview th, .article-preview td { border: 1px solid #e2e8f0; padding: 0.75rem; text-align: left; }
+        .article-preview th { background-color: #f8fafc; font-weight: bold; }
+        .article-preview ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1.5rem; }
+        .affiliate-box { background-color: #eff6ff; border: 2px dashed #3b82f6; border-radius: 0.75rem; padding: 1.25rem; margin: 2rem 0; text-align: center; font-weight: bold; color: #1d4ed8; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-2 tracking-tight">Affiliate SEO Architect</h1>
+            <p class="text-slate-600 font-medium text-lg">Profi WordPress cikkek Gemini 2.5 és 3 Pro segítségével</p>
+        </header>
+
+        <!-- Beállítások panel -->
+        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Gemini API Kulcs</label>
+                    <input type="password" id="manualApiKey" placeholder="AI Studio kulcs..." 
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">AI Modell Választás</label>
+                    <select id="modelChoice" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none bg-slate-50 cursor-pointer font-medium">
+                        <option value="gemini-2.5-flash-preview-09-2025" selected>Gemini 2.5 Flash (Gyors és hatékony)</option>
+                        <option value="gemini-3-pro-preview-11-2025">Gemini 3 Pro Preview (Magasabb szintű elemzés)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="saveSettings()" class="mt-4 text-sm text-blue-600 font-bold hover:underline">Beállítások mentése a böngészőbe</button>
+        </div>
+
+        <!-- Input Panel -->
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 mb-8">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Cikk témája vagy kulcsszava</label>
+                    <input type="text" id="topic" placeholder="Pl. Xbox Series X vs S részletes összehasonlítás" 
+                        class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all text-lg">
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Célközönség</label>
+                        <input type="text" id="audience" placeholder="Pl. Első vásárlók" class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Kontextus</label>
+                        <input type="text" id="context" placeholder="Pl. Ár/érték arány fókusz" class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                    </div>
+                </div>
+
+                <button id="generateBtn" onclick="handleGeneration()" 
+                    class="w-full bg-slate-900 hover:bg-black text-white font-bold py-5 rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 active:scale-[0.98] flex justify-center items-center gap-3 text-lg">
+                    Cikk generálása
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden flex flex-col items-center justify-center py-12">
+            <div class="loading-spinner mb-4"></div>
+            <p class="text-slate-600 font-bold animate-pulse">Az AI épp WordPress-kész HTML kódot ír...</p>
+        </div>
+
+        <div id="errorMessage" class="hidden bg-red-50 border-l-4 border-red-500 p-6 mb-8 rounded-r-xl">
+            <p id="errorText" class="text-red-800 font-medium"></p>
+        </div>
+
+        <div id="resultContainer" class="hidden space-y-4">
+            <div class="flex justify-between items-center px-2">
+                <h2 class="text-2xl font-bold text-slate-800">Előnézet</h2>
+                <button onclick="copyRichText()" class="bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 transition-all font-bold shadow-lg flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+                        <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+                    </svg>
+                    Másolás WordPress-be
+                </button>
+            </div>
+            <div id="articleResult" class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 article-preview border border-slate-100">
+                <!-- Content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            const savedModel = localStorage.getItem('gemini_model');
+            if (savedKey) document.getElementById('manualApiKey').value = savedKey;
+            if (savedModel) document.getElementById('modelChoice').value = savedModel;
+        });
+
+        function saveSettings() {
+            const key = document.getElementById('manualApiKey').value.trim();
+            const model = document.getElementById('modelChoice').value;
+            if (key) localStorage.setItem('gemini_api_key', key);
+            localStorage.setItem('gemini_model', model);
+            alert('Beállítások elmentve!');
+        }
+
+        async function handleGeneration() {
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic) { showError("Adj meg egy témát!"); return; }
+            
+            setLoading(true);
+            const audience = document.getElementById('audience').value || "olvasók";
+            const context = document.getElementById('context').value || "piaci összehasonlítás";
+            const model = document.getElementById('modelChoice').value;
+
+            const systemPrompt = `Szerep: Senior SEO szakértő és WordPress tartalomfejlesztő.
+Feladat: Írj egy professzionális, 600+ szavas cikket magyar nyelven.
+FONTOS SZABÁLY: Soha ne írd le, hogy "teszteltük" vagy "teszteltem". Használd a "felhasználói visszajelzések alapján", "a közösségi tapasztalatok azt mutatják", "a szakmai specifikációkból látszik" jellegű fordulatokat.
+
+KIMENETI FORMÁTUM: Kizárólag tiszta HTML tageket használj (h1, h2, h3, p, ul, li, table, tr, th, td). 
+A táblázatok legyenek szabványos HTML táblázatok (<table>), hogy a WordPress azonnal felismerje őket.
+Az affiliate linkek helyét így jelöld: <div class="affiliate-box">[Termék megtekintése »]</div>`;
+
+            const userPrompt = `TÉMA: ${topic}\nCÉLKÖZÖNSÉG: ${audience}\nKONTEXTUS: ${context}\n\nKészíts egy teljes cikket meta adatokkal, bevezetővel, mély döntési szempontokkal, egy részletes összehasonlító táblázattal és összegzéssel.`;
+
+            try {
+                const htmlContent = await callGeminiAPI(systemPrompt, userPrompt, model);
+                document.getElementById('articleResult').innerHTML = htmlContent;
+                document.getElementById('resultContainer').classList.remove('hidden');
+                document.getElementById('errorMessage').classList.add('hidden');
+            } catch (error) {
+                showError("Hiba az AI hívás során. Ellenőrizd a kulcsot!");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function callGeminiAPI(systemText, userText, modelName) {
+            const apiKey = document.getElementById('manualApiKey').value.trim() || localStorage.getItem('gemini_api_key');
+            if (!apiKey) throw new Error("Hiányzik az API kulcs");
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userText }] }],
+                systemInstruction: { parts: [{ text: systemText }] }
+            };
+
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error("API hiba");
+                    
+                    const data = await response.json();
+                    return data.candidates[0].content.parts[0].text;
+                } catch (err) {
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(res => setTimeout(res, delay));
+                }
+            }
+            throw new Error("Sikertelen próbálkozások");
+        }
+
+        function copyRichText() {
+            const el = document.getElementById('articleResult');
+            const range = document.createRange();
+            range.selectNode(el);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            
+            try {
+                document.execCommand('copy');
+                const btn = document.querySelector('button[onclick="copyRichText()"]');
+                const oldText = btn.innerHTML;
+                btn.innerHTML = "Másolva! Illeszd be Ctrl+V-vel!";
+                setTimeout(() => btn.innerHTML = oldText, 3000);
+            } catch (err) {
+                alert("Hiba a másoláskor.");
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        function setLoading(s) {
+            document.getElementById('loading').classList.toggle('hidden', !s);
+            document.getElementById('generateBtn').disabled = s;
+            document.getElementById('generateBtn').style.opacity = s ? "0.5" : "1";
+        }
+
+        function showError(m) {
+            const e = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = m;
+            e.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
