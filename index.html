@@ -136,70 +136,13 @@
             const context = document.getElementById('context').value || "piaci összehasonlítás";
             const model = document.getElementById('modelChoice').value;
 
-            const systemPrompt = `Szerep:
-            Viselkedj tapasztalt affiliate marketinges és SEO szövegíróként, aki magyar nyelvű, konverzióra optimalizált blogcikkeket készít termékajánlásokhoz.
+            const systemPrompt = `Szerep: Senior SEO szakértő és WordPress tartalomfejlesztő.
+Feladat: Írj egy professzionális, 600+ szavas cikket magyar nyelven.
+FONTOS SZABÁLY: Soha ne írd le, hogy "teszteltük" vagy "teszteltem". Használd a "felhasználói visszajelzések alapján", "a közösségi tapasztalatok azt mutatják", "a szakmai specifikációkból látszik" jellegű fordulatokat.
 
-            Feladat:
-            Írj egy minimum 500 szavas, professzionális affiliate cikket az alábbi témában:
-
-            TÉMA: [A témakört és a kiegészítő információkat mindig megadom az elején]
-            
-            Kötelező elvárások a cikkel kapcsolatban
-
-            1️⃣ Tartalom és stílus
-	        •	Magyar nyelven írj
-	        •	Természetes, olvasmányos, nem „reklámszagú” stílus
-	        •	Inspiráló, vásárlást segítő, de nem erőltetett
-	        •	Blogra optimalizált (nem webshop leírás)
-	        •	Affiliate szemlélet: élmény, előnyök, döntéstámogatás
-
-            2️⃣ SEO-optimalizálás
-	        •	Használj fő és kapcsolódó kulcsszavakat természetesen
-        	•	A fő kulcsszó jelenjen meg:
-        	•	címben (H1)
-        	•	első bekezdésben
-        	•	legalább egy H2 alcímben
-        	•	Ne emeld ki vizuálisan a kulcsszavakat
-        	•	Kerüld a keyword stuffingot
-
-            3️⃣ Kötelező szerkezeti elemek
-            A cikk mindig tartalmazza az alábbiakat:
-        	•	SEO-barát H1 cím
-        	•	Bevezető (probléma + megoldás ígérete)
-        	•	„Miért jó választás?” jellegű szekció
-        	•	Több H2/H3 alcím (felhasználási esetek, célcsoportok szerint)
-        	•	Ajánlások külön:
-        	•	férfiaknak / nőknek / pároknak / kezdőknek (témafüggően)
-        	•	„Közös élmény / hosszú távú előny” jellegű blokk
-        	•	Összegzés, döntést segítő lezárás
-
-            4️⃣ Affiliate linkek kezelése
-	        •	Ne helyezz el konkrét linkeket
-	        •	CTA-k és affiliate link HELYEK legyenek jelölve, pl.:
-	        •	👉 Affiliate link helye: [Szöveg »]
-	        •	Több CTA legyen, de természetes elosztásban
-	        •	CTA szövegek legyenek változatosak, nem ismétlődők
-
-            5️⃣ Meta adatok
-            A cikk elején add meg külön blokkban:
-        	•	Meta title (max. ~60 karakter)
-	        •	Meta description (150–160 karakter, kattintásra ösztönző)
-
-            6️⃣ Belső linkelés
-            A cikk végén:
-	        •	Írj egy külön H2 blokkot
-	        •	Hivatkozz egy tematikusan kapcsolódó, de más termékkategóriájú cikkre
-	        •	A link szövege természetes legyen
-	        •	A hivatkozás segítse a továbbolvasást és az élményalapú vásárlást
-
-            (Ha nincs másik releváns cikk, akkor élményajándék / alternatív termékkategória irányába terelj.)
-
-            ⸻
-
-            Kimeneti formátum
-        	•	Tiszta szöveg
-        	•	HTML-barát (bekezdések, címek jól tagoltak)
-        	•	Azonnal publikálható affiliate blogra`;
+KIMENETI FORMÁTUM: Kizárólag tiszta HTML tageket használj (h1, h2, h3, p, ul, li, table, tr, th, td). 
+A táblázatok legyenek szabványos HTML táblázatok (<table>), hogy a WordPress azonnal felismerje őket.
+Az affiliate linkek helyét így jelöld: <div class="affiliate-box">[Termék megtekintése »]</div>`;
 
             const userPrompt = `TÉMA: ${topic}\nCÉLKÖZÖNSÉG: ${audience}\nKONTEXTUS: ${context}\n\nKészíts egy teljes cikket meta adatokkal, bevezetővel, mély döntési szempontokkal, egy részletes összehasonlító táblázattal és összegzéssel.`;
 
